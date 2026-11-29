@@ -21,7 +21,6 @@ It builds on community guides and fixes common Linux integration headaches—inc
 - **Age of Empires II: Definitive Edition** installed via Steam and launched at least once.
 - **Proton Experimental** or **GE-Proton** recommended (see [Proton Compatibility Note](#proton-compatibility-note)).
 - `curl` and `protontricks` (native or Flatpak) if using `--upgrade-prefix`.
-- `~/.local/bin` in your `$PATH`.
 
 ---
 

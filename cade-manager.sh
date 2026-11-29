@@ -5,6 +5,7 @@ APPID="813780"
 CA_DOWNLOAD_URL="https://captureage.com/api/cade/download/prod/latest-setup"
 BIN_DIR="$HOME/.local/bin"
 APP_DIR="$HOME/.local/share/applications"
+PATH_MARKER="# cade-linux-manager"
 
 # --- Toggles (all default off unless --all is passed) ---
 DO_CLEAN=0
@@ -277,6 +278,14 @@ do_clean() {
     run_proton reg delete "$root\Software\Microsoft\Windows\CurrentVersion\App Paths\CaptureAge.exe" /f >/dev/null 2>&1 || true
   done
 
+  # Remove PATH entry added by this script
+  for rc in "$HOME/.bashrc" "$HOME/.zshrc" "$HOME/.config/fish/config.fish" "$HOME/.profile"; do
+    if [[ -f "$rc" ]] && grep -qF "$PATH_MARKER" "$rc"; then
+      log "Removing PATH entry from $rc..."
+      run_cmd sed -i "/$PATH_MARKER/d" "$rc"
+    fi
+  done
+
   log "Cleanup complete."
 }
 
@@ -339,7 +348,49 @@ do_register() {
   log "Windows registry integration complete."
 }
 
-# --- Step 5: Write clean shell helpers ---
+# --- Step 5.1: resolve PATH env ---
+ensure_path_configured() {
+  [[ ":$PATH:" == *":$BIN_DIR:"* ]] && return 0
+
+  local shell_name="${SHELL:-}"
+  shell_name="${shell_name##*/}"
+  local rc_file=""
+  local line=""
+
+  case "$shell_name" in
+    zsh)
+      rc_file="$HOME/.zshrc"
+      line="export PATH=\"\$HOME/.local/bin:\$PATH\" $PATH_MARKER"
+      ;;
+    bash)
+      rc_file="$HOME/.bashrc"
+      line="export PATH=\"\$HOME/.local/bin:\$PATH\" $PATH_MARKER"
+      ;;
+    fish)
+      rc_file="$HOME/.config/fish/config.fish"
+      line="fish_add_path \"\$HOME/.local/bin\" $PATH_MARKER"
+      ;;
+    *)
+      rc_file="$HOME/.profile"
+      line="export PATH=\"\$HOME/.local/bin:\$PATH\" $PATH_MARKER"
+      ;;
+  esac
+
+  if [[ -f "$rc_file" ]] && grep -qF "$PATH_MARKER" "$rc_file"; then
+    return 0
+  fi
+
+  log "Adding $BIN_DIR to $rc_file..."
+  if (( DRY_RUN )); then
+    printf '\033[0;36m[DRY-RUN]\033[0m append to %s: %s\n' "$rc_file" "$line"
+  else
+    mkdir -p "$(dirname "$rc_file")"
+    printf '\n%s\n' "$line" >> "$rc_file"
+    log "Updated $rc_file — restart your terminal or run 'source $rc_file' to use CLI helpers."
+  fi
+}
+
+# --- Step 5.2: Write clean shell helpers ---
 do_scripts() {
   run_cmd mkdir -p "$BIN_DIR"
 
@@ -460,6 +511,8 @@ exec "\$PROTON_EXEC" run "\${@:-cmd}"
 EOF
     chmod +x "$BIN_DIR/aoe2-shell"
   fi
+
+  ensure_path_configured
 }
 
 # --- Step 6: Optional Linux aoe2de:// URL Handler ---
@@ -535,10 +588,6 @@ if (( DO_CLEAN || DO_UPGRADE || DO_INSTALL || DO_REGISTER )) && ! pgrep -fi 'AoE
     fi
   done
   run_cmd rm -f "$COMPAT_DATA/pfx.lock"
-fi
-
-if [[ ":$PATH:" != *":$BIN_DIR:"* ]]; then
-  warn "$BIN_DIR is not in your \$PATH. Add 'export PATH=\"\$HOME/.local/bin:\$PATH\"' to your ~/.bashrc or ~/.zshrc."
 fi
 
 log "All requested operations finished."
