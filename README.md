@@ -2,7 +2,19 @@
 
 A toggle-driven Bash manager for installing, upgrading, uninstalling, and integrating **CaptureAge** with **Age of Empires II: Definitive Edition** (Steam AppID `813780`) on Linux via Proton.
 
-It builds on community guides and fixes common Linux integration headaches—including broken Windows path escaping, stale script collisions, secondary Steam library detection, and Proton version changes.
+## Credits & Acknowledgments
+
+This tool builds on the work of the Linux AoE2 community:
+
+- **[aoe2ct/cade-linux-installer](https://github.com/aoe2ct/cade-linux-installer/)** — Unofficial CA:DE Linux installer script.
+- **[Kjir's CaptureAge on Linux Gist](https://gist.github.com/Kjir/dadb0a2bc1a71aa265cfdbecaf7569b8)** — Original manual Linux setup instructions and `aoe2de://` URL helper workflow.
+- **[TeknoHamster's Gist](https://gist.github.com/TeknoHamster/d8b2f90a1cd618074aa1e35c81e7bc4b)** — Windows `captureage://` registry keys enabling the in-game "Watch with CaptureAge" button.
+
+## Disclaimer
+
+This is an unofficial community tool provided AS IS and is not affiliated with CaptureAge, Forgotten Empires, or Microsoft. Using CaptureAge is subject to the [CaptureAge Terms of Service](https://captureage.com/terms).
+
+---
 
 ## Features
 
@@ -114,17 +126,3 @@ If you use a Steam Linux Runtime (`-slr`) container build such as `proton-cachyo
 
 ### Harmless `Xalia.Win32.HwndProvider` Errors
 Stack traces mentioning `Xalia.Win32.HwndProvider` or `win32_process_name` in terminal output come from Proton's Wine Mono accessibility helper when an installer window closes and can be safely ignored.
-
----
-
-## Credits & Acknowledgments
-
-This tool builds on the work of the Linux AoE2 community:
-
-- **[aoe2ct/cade-linux-installer](https://github.com/aoe2ct/cade-linux-installer/)** — Unofficial CA:DE Linux installer script.
-- **[Kjir's CaptureAge on Linux Gist](https://gist.github.com/Kjir/dadb0a2bc1a71aa265cfdbecaf7569b8)** — Original manual Linux setup instructions and `aoe2de://` URL helper workflow.
-- **[TeknoHamster's Gist](https://gist.github.com/TeknoHamster/d8b2f90a1cd618074aa1e35c81e7bc4b)** — Windows `captureage://` registry keys enabling the in-game "Watch with CaptureAge" button.
-
-## Disclaimer
-
-This is an unofficial community tool provided AS IS and is not affiliated with CaptureAge, Forgotten Empires, or Microsoft. Using CaptureAge is subject to the [CaptureAge Terms of Service](https://captureage.com/terms).
